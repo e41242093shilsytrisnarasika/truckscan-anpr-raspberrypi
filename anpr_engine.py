@@ -112,7 +112,7 @@ class Cfg:
 
     # Kamera & Stream (Responsif Real-Time)
     CAM_INDEX = int(os.getenv("CAM_INDEX", 0))
-    CAM_W = int(os.getenv("CAM_W", 640))
+    CAM_W = int(os.getenv("CAM_W", 640))                                                                                                                       
     CAM_H = int(os.getenv("CAM_H", 360))
     CAM_FPS = int(os.getenv("CAM_FPS", 30))
     WARMUP_FRAMES = 1
