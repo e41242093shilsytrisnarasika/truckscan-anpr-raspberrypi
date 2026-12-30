@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Riwayat Kendaraan | TruckScan</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/riwayat.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-truck-fast"></i>
+            </div>
+
+            <div class="brand-text">
+                <h2>TruckScan</h2>
+                <span>Vehicle Management</span>
+            </div>
+        </div>
+
+        <div class="menu-heading">MENU UTAMA</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('dashboard') }}" class="menu-item">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('scan') }}" class="menu-item">
+                <i class="fa-solid fa-camera"></i>
+                <span>Scan Kendaraan</span>
+            </a>
+
+            <a href="{{ url_for('riwayat') }}" class="menu-item active">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Riwayat Kendaraan</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="footer-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <div>
+                <strong>TruckScan System</strong>
+                <small>Sistem Pencatatan Kendaraan</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <h3>Riwayat Kendaraan</h3>
+                    <p>Kelola dan pantau seluruh kendaraan yang masuk.</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="date-display">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="currentDate"></span>
+                </div>
+
+                <div class="page-label">
+                    <i class="fa-solid fa-box-archive"></i>
+                    <span>Arsip Kendaraan</span>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- PAGE HEADING -->
+        <section class="page-heading">
+            <div>
+                <span class="breadcrumb">Dashboard / Riwayat</span>
+                <h1>Riwayat Kendaraan</h1>
+                <p>Daftar seluruh aktivitas kendaraan yang pernah masuk ke area tambang.</p>
+            </div>
+        </section>
+
+
+        <!-- HERO BANNER -->
+        <section class="hero-banner">
+
+            <div class="hero-content">
+                <span class="hero-label">
+                    <i class="fa-solid fa-chart-line"></i>
+                    DATA KENDARAAN
+                </span>
+
+                <h2>Pantau Riwayat Kendaraan Masuk</h2>
+
+                <p>
+                    Semua data kendaraan yang masuk tersimpan secara terstruktur
+                    dan dapat dilihat berdasarkan bulan maupun tahun.
+                </p>
+            </div>
+
+            <div class="hero-icon">
+                <i class="fa-solid fa-truck-ramp-box"></i>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTIK -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+
+                <div class="stat-info">
+                    <span>Total Riwayat</span>
+                    <h2>{{ total_riwayat }}</h2>
+                    <small>Seluruh data kendaraan masuk</small>
+                </div>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fa-solid fa-truck"></i>
+                </div>
+
+                <div class="stat-info">
+                    <span>Masuk Hari Ini</span>
+                    <h2>{{ jumlah_masuk_hari_ini }}</h2>
+                    <small>Aktivitas kendaraan hari ini</small>
+                </div>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+
+                <div class="stat-info">
+                    <span>Masuk {{ nama_bulan }}</span>
+                    <h2>{{ jumlah_masuk_bulan }}</h2>
+                    <small>Data pada tahun {{ tahun }}</small>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- NOTIFIKASI -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="notification-container">
+                    {% for category, message in messages %}
+                        <div class="notification {{ category }}">
+                            <i class="fa-solid
+                                {% if category == 'success' %}
+                                    fa-circle-check
+                                {% else %}
+                                    fa-circle-exclamation
+                                {% endif %}
+                            "></i>
+
+                            <span>{{ message }}</span>
+
+                            <button type="button" class="close-notification">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- RIWAYAT CARD -->
+        <section class="history-card">
+
+            <div class="history-header">
+                <div>
+                    <h2>Data Riwayat Masuk</h2>
+                    <p>Lihat dan kelola catatan kendaraan berdasarkan periode.</p>
+                </div>
+
+                <div class="history-header-icon">
+                    <i class="fa-solid fa-list-ul"></i>
+                </div>
+            </div>
+
+
+            <!-- FILTER -->
+            <form action="{{ url_for('riwayat') }}" method="GET" class="filter-section">
+
+                <div class="filter-group">
+
+                    <div class="filter-item">
+                        <label for="filterBulan">Bulan</label>
+
+                        <select name="bulan" id="filterBulan">
+                            {% for item in bulan_list %}
+                                <option value="{{ item.angka }}"
+                                    {% if bulan == item.angka %}selected{% endif %}>
+                                    {{ item.nama }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="filter-item">
+                        <label for="filterTahun">Tahun</label>
+
+                        <select name="tahun" id="filterTahun">
+                            {% for t in tahun_list %}
+                                <option value="{{ t }}"
+                                    {% if tahun == t %}selected{% endif %}>
+                                    {{ t }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <button type="submit" class="btn-filter">
+                        <i class="fa-solid fa-filter"></i>
+                        Tampilkan
+                    </button>
+
+                </div>
+
+                <div class="filter-period">
+                    <i class="fa-regular fa-calendar"></i>
+                    Periode: {{ nama_bulan }} {{ tahun }}
+                </div>
+
+            </form>
+
+
+            <!-- TOOLBAR -->
+            <div class="toolbar">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="text"
+                        id="searchHistory"
+                        placeholder="Cari plat nomor kendaraan..."
+                        autocomplete="off"
+                    >
+
+                    <button type="button" id="clearSearch" title="Hapus pencarian">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+
+                <div class="toolbar-actions">
+
+                    <!-- IMPORT CSV -->
+                    <form
+                        action="{{ url_for('import_csv') }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="import-form"
+                        id="importForm"
+                    >
+
+                        <input
+                            type="file"
+                            name="file_csv"
+                            id="fileCsv"
+                            accept=".csv"
+                            hidden
+                            required
+                        >
+
+                        <button type="button" class="btn-import" id="btnImport">
+                            <i class="fa-solid fa-file-import"></i>
+                            Import CSV
+                        </button>
+
+                    </form>
+
+
+                    <!-- EXPORT CSV BULAN -->
+                    <a
+                        href="{{ url_for('export_csv', bulan=bulan, tahun=tahun) }}"
+                        class="btn-export"
+                    >
+                        <i class="fa-solid fa-file-csv"></i>
+                        Export Bulan Ini
+                    </a>
+
+
+                    <!-- EXPORT SEMUA -->
+                    <a
+                        href="{{ url_for('export_csv', semua=1) }}"
+                        class="btn-export-all"
+                    >
+                        <i class="fa-solid fa-download"></i>
+                        Export Semua
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- TABEL -->
+            <div class="table-container">
+
+                <table class="history-table" id="historyTable">
+
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Plat Nomor</th>
+                            <th>Tanggal Masuk</th>
+                            <th>Jam Masuk</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for data in data_riwayat %}
+
+                            <tr>
+                                <td>{{ loop.index }}</td>
+
+                                <td>
+                                    <div class="plate-cell">
+                                        <div class="plate-icon">
+                                            <i class="fa-solid fa-truck"></i>
+                                        </div>
+
+                                        <span class="plate-number">
+                                            {{ data.plat_nomor }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="date-cell">
+                                        <i class="fa-regular fa-calendar"></i>
+
+                                        {{ data.tanggal_masuk.strftime('%d-%m-%Y') }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="time-cell">
+                                        <i class="fa-regular fa-clock"></i>
+
+                                        {{ data.jam_masuk }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="status-badge">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        Berhasil Masuk
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <i class="fa-solid fa-folder-open"></i>
+                                        </div>
+
+                                        <h3>Belum Ada Riwayat</h3>
+
+                                        <p>
+                                            Tidak ada kendaraan yang tercatat masuk
+                                            pada {{ nama_bulan }} {{ tahun }}.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <div class="no-search-result" id="noSearchResult">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <p>Plat nomor yang dicari tidak ditemukan.</p>
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER TABEL -->
+            <div class="table-footer">
+                <span>
+                    Menampilkan <strong id="visibleRows">{{ data_riwayat|length }}</strong>
+                    data riwayat
+                </span>
+
+                <span>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Data tersimpan di database
+                </span>
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="page-footer">
+            <p>© 2026 TruckScan. Sistem Pencatatan Kendaraan Masuk.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/riwayat.js') }}"></script>
+
+  <script src="/static/js/auto_mode_patch.js?v=7"></script>
+</body>
+</html>

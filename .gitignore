@@ -1,0 +1,21 @@
+﻿# Virtual Environment & Python Cache
+anpr_env/
+__pycache__/
+*.pyc
+*.pyo
+
+# Local SQLite Database & Runtime Files
+*.db
+*.db-shm
+*.db-wal
+tunnel_url.txt
+*.log
+
+# Backup & Environment Secrets
+*.bak
+*.bak*
+.env
+
+# Runtime Captured Images (opsional: hapus baris ini jika ingin contoh foto ikut diupload)
+static/captures/
+captures/
